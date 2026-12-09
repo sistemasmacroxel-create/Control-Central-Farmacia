@@ -74,7 +74,10 @@
   function render(html){
     html=includeZeroWarehouseRows(html);
     if(!/<html(?:\s|>)/i.test(html))throw new Error('Contenido central inválido');
-    if(!/<base\s/i.test(html))html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+CENTRAL_BASE+'">');
+    // Comprobar solamente etiquetas reales del head, no cadenas HTML dentro de JavaScript.
+    const head=html.match(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i)?.[1]||'';
+    const markup=head.replace(/<!--[\s\S]*?-->|<script\b[^>]*>[\s\S]*?<\/script\s*>|<style\b[^>]*>[\s\S]*?<\/style\s*>/gi,'');
+    if(!/<base\b[^>]*\bhref\s*=/i.test(markup))html=html.replace(/<head\b([^>]*)>/i,'<head$1><base href="'+CENTRAL_BASE+'">');
     document.open();document.write(html);document.close();
   }
   async function fetchSource(src){
